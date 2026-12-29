@@ -1,30 +1,42 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
 import 'package:kosfinder_mini/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('memiliki enam data kos dummy', () {
+    expect(DaftarKosPage.daftarKos, hasLength(6));
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('pencarian mengabaikan kapital dan spasi tepi', (tester) async {
+    await tester.pumpWidget(const KosFinderApp());
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.enterText(find.byType(TextField), '  kOs mElAtI  ');
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Kos Melati'), findsOneWidget);
+    expect(find.text('Kos Anggrek'), findsNothing);
+  });
+
+  testWidgets('menampilkan empty state jika tidak ada hasil', (tester) async {
+    await tester.pumpWidget(const KosFinderApp());
+
+    await tester.enterText(find.byType(TextField), 'tidak ada kos ini');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kos tidak ditemukan.'), findsOneWidget);
+  });
+
+  testWidgets('tombol favorit dapat diaktifkan dan dinonaktifkan', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const KosFinderApp());
+
+    await tester.tap(find.byTooltip('Tambah favorit').first);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Hapus favorit'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Hapus favorit'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Hapus favorit'), findsNothing);
   });
 }
